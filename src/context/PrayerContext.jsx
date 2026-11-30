@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { calculatePrayerTimes, getNextPrayerInfo } from '../services/prayerTimes';
+import { calculatePrayerTimes, getNextPrayerInfo, getCurrentWaqtInfo } from '../services/prayerTimes';
 import { supabase, isSupabaseConfigured } from '../config/supabase';
 import { useAuth } from './AuthContext';
 
@@ -23,6 +23,7 @@ export const PrayerProvider = ({ children }) => {
     time: null,
     formatted: '--:--:--'
   });
+  const [currentWaqt, setCurrentWaqt] = useState(null);
 
   // Today's logs
   const [prayerLogs, setPrayerLogs] = useState({}); // { [prayerId]: 'prayed' | 'congregation' | 'qada' | 'missed' }
@@ -69,12 +70,13 @@ export const PrayerProvider = ({ children }) => {
     if (!timings) return;
 
     const interval = setInterval(() => {
-      const info = getNextPrayerInfo(timings);
-      setNextPrayer(info);
+      setNextPrayer(getNextPrayerInfo(timings));
+      setCurrentWaqt(getCurrentWaqtInfo(timings));
     }, 1000);
 
     // Initial run
     setNextPrayer(getNextPrayerInfo(timings));
+    setCurrentWaqt(getCurrentWaqtInfo(timings));
 
     return () => clearInterval(interval);
   }, [timings]);
@@ -285,6 +287,7 @@ export const PrayerProvider = ({ children }) => {
         madhab,
         timings,
         nextPrayer,
+        currentWaqt,
         prayerLogs,
         sunnahLogs,
         logPrayer,

@@ -213,3 +213,62 @@ export const getNextPrayerInfo = (timingsObj) => {
     formatted: `${diffHrs}h ${diffMins}m ${diffSecs}s`
   };
 };
+
+const formatRemaining = (targetDate, now) => {
+  const diffMs = Math.max(0, targetDate - now);
+  const diffHrs = Math.floor(diffMs / 3600000);
+  const diffMins = Math.floor((diffMs % 3600000) / 60000);
+  const diffSecs = Math.floor((diffMs % 60000) / 1000);
+  return `${diffHrs}h ${diffMins}m ${diffSecs}s`;
+};
+
+/**
+ * Determine the currently active prayer waqt and when it ends
+ * (or when the next waqt starts during the post-sunrise window).
+ */
+export const getCurrentWaqtInfo = (timingsObj) => {
+  if (!timingsObj) return null;
+
+  const now = new Date();
+  const { fajr, sunrise, dhuhr, asr, maghrib, isha } = timingsObj;
+
+  let active = null;
+  if (fajr && sunrise && now >= fajr && now < sunrise) {
+    active = { name: 'Fajr', endTime: sunrise };
+  } else if (dhuhr && asr && now >= dhuhr && now < asr) {
+    active = { name: 'Dhuhr', endTime: asr };
+  } else if (asr && maghrib && now >= asr && now < maghrib) {
+    active = { name: 'Asr', endTime: maghrib };
+  } else if (maghrib && isha && now >= maghrib && now < isha) {
+    active = { name: 'Maghrib', endTime: isha };
+  } else if (isha && now >= isha) {
+    const tomorrowFajr = new Date(fajr);
+    tomorrowFajr.setDate(tomorrowFajr.getDate() + 1);
+    active = { name: 'Isha', endTime: tomorrowFajr };
+  } else if (fajr && now < fajr) {
+    active = { name: 'Isha', endTime: fajr };
+  }
+
+  if (active) {
+    return {
+      name: active.name,
+      isActive: true,
+      endTime: active.endTime,
+      endTimeFormatted: formatTime12h(active.endTime),
+      remainingFormatted: formatRemaining(active.endTime, now)
+    };
+  }
+
+  // Between Sunrise and Dhuhr: no obligatory waqt is active
+  if (dhuhr && now < dhuhr) {
+    return {
+      name: 'Dhuhr',
+      isActive: false,
+      endTime: dhuhr,
+      endTimeFormatted: formatTime12h(dhuhr),
+      remainingFormatted: formatRemaining(dhuhr, now)
+    };
+  }
+
+  return null;
+};

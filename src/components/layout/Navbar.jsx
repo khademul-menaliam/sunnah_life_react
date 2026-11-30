@@ -25,7 +25,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, isAdmin, signOut } = useAuth();
-  const { nextPrayer } = usePrayer();
+  const { currentWaqt } = usePrayer();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
@@ -229,13 +229,28 @@ const Navbar = () => {
           {/* Right Action Icons (Next prayer badge, Dark mode, Auth/Profile, Admin) */}
           <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
             
-            {/* Quick Next Salah Pill */}
-            {nextPrayer?.name && nextPrayer?.name !== 'Loading...' && (
-              <div className="hidden sm:flex items-center gap-1.5 lg:gap-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 px-2.5 lg:px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0">
+            {/* Current Waqt / End Time Pill */}
+            {currentWaqt && (
+              <Link
+                to="/prayers/tracker"
+                title={
+                  currentWaqt.isActive
+                    ? `${currentWaqt.name} waqt ends at ${currentWaqt.endTimeFormatted}`
+                    : `${currentWaqt.name} starts at ${currentWaqt.endTimeFormatted}`
+                }
+                className="hidden sm:flex items-center gap-1.5 lg:gap-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 px-2.5 lg:px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 transition"
+              >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span className="font-bold text-emerald-800 dark:text-emerald-300">{nextPrayer.name}</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{nextPrayer.formatted}</span>
-              </div>
+                <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                  {currentWaqt.isActive ? currentWaqt.name : `Next ${currentWaqt.name}`}
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-600/80 dark:text-emerald-400/80">
+                  {currentWaqt.isActive ? 'ends' : 'in'}
+                </span>
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  {currentWaqt.remainingFormatted}
+                </span>
+              </Link>
             )}
 
             {/* Dark Mode Toggle */}

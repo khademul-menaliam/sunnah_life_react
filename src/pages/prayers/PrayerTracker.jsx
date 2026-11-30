@@ -13,24 +13,13 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-const getCurrentWaqtName = (timings) => {
-  if (!timings) return null;
-  const now = new Date();
-  if (timings.fajr && timings.sunrise && now >= timings.fajr && now < timings.sunrise) return 'Fajr';
-  if (timings.dhuhr && timings.asr && now >= timings.dhuhr && now < timings.asr) return 'Dhuhr';
-  if (timings.asr && timings.maghrib && now >= timings.asr && now < timings.maghrib) return 'Asr';
-  if (timings.maghrib && timings.isha && now >= timings.maghrib && now < timings.isha) return 'Maghrib';
-  if ((timings.isha && now >= timings.isha) || (timings.fajr && now < timings.fajr)) return 'Isha';
-  return null;
-};
-
 const PrayerTracker = () => {
-  const { prayerLogs, logPrayer, timings } = usePrayer();
+  const { prayerLogs, logPrayer, timings, currentWaqt: activeWaqtInfo } = usePrayer();
   const todayStr = new Date().toISOString().split('T')[0];
   const [selectedDate, setSelectedDate] = useState(todayStr);
 
   const prayers = initialPrayers;
-  const currentWaqt = selectedDate === todayStr ? getCurrentWaqtName(timings) : null;
+  const currentWaqt = selectedDate === todayStr && activeWaqtInfo?.isActive ? activeWaqtInfo.name : null;
 
   // Compute stats
   const loggedCount = Object.values(prayerLogs).filter(
