@@ -13,11 +13,24 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
+const getCurrentWaqtName = (timings) => {
+  if (!timings) return null;
+  const now = new Date();
+  if (timings.fajr && timings.sunrise && now >= timings.fajr && now < timings.sunrise) return 'Fajr';
+  if (timings.dhuhr && timings.asr && now >= timings.dhuhr && now < timings.asr) return 'Dhuhr';
+  if (timings.asr && timings.maghrib && now >= timings.asr && now < timings.maghrib) return 'Asr';
+  if (timings.maghrib && timings.isha && now >= timings.maghrib && now < timings.isha) return 'Maghrib';
+  if ((timings.isha && now >= timings.isha) || (timings.fajr && now < timings.fajr)) return 'Isha';
+  return null;
+};
+
 const PrayerTracker = () => {
-  const { prayerLogs, logPrayer } = usePrayer();
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const { prayerLogs, logPrayer, timings } = usePrayer();
+  const todayStr = new Date().toISOString().split('T')[0];
+  const [selectedDate, setSelectedDate] = useState(todayStr);
 
   const prayers = initialPrayers;
+  const currentWaqt = selectedDate === todayStr ? getCurrentWaqtName(timings) : null;
 
   // Compute stats
   const loggedCount = Object.values(prayerLogs).filter(
@@ -106,22 +119,45 @@ const PrayerTracker = () => {
       <div className="space-y-4">
         {prayers.map((prayer) => {
           const currentStatus = prayerLogs[prayer.id] || 'unlogged';
+          const isCurrentWaqt = currentWaqt === prayer.name;
+          const prayerTimeFormatted = timings?.formatted?.[prayer.name];
 
           return (
             <div
               key={prayer.id}
-              className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-emerald-200 dark:hover:border-emerald-800 transition"
+              className={`rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border transition ${
+                isCurrentWaqt
+                  ? 'bg-emerald-50/50 dark:bg-emerald-950/25 border-emerald-400/80 dark:border-emerald-500/60 ring-1 ring-emerald-500/20'
+                  : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-800'
+              }`}
             >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold font-mono text-sm shrink-0">
+                <div
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold font-mono text-sm shrink-0 ${
+                    isCurrentWaqt
+                      ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
+                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
                   {prayer.order_number}
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-base font-black text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                     {prayer.name}
                     <span className="arabic-text text-sm font-normal text-slate-400">({prayer.arabic_name})</span>
+                    {isCurrentWaqt && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        Current Waqt
+                      </span>
+                    )}
                   </h3>
                   <p className="text-xs text-slate-400 font-medium">
+                    {prayerTimeFormatted && (
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold mr-1.5">
+                        {prayerTimeFormatted} •
+                      </span>
+                    )}
                     {prayer.rakat_fard} Rakah Fard • {prayer.time_window_description}
                   </p>
                 </div>
