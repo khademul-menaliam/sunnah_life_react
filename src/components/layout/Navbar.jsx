@@ -14,7 +14,7 @@ import {
   Sun,
   Moon,
   Home,
-  CheckCircle2,
+  MoonStar,
   Clock,
   ChevronDown
 } from 'lucide-react';
@@ -75,6 +75,7 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Dashboard', path: '/', icon: Home },
+    { name: 'Prayers Guide', path: '/prayers', icon: MoonStar },
     { name: 'Salah Tracker', path: '/prayers/tracker', icon: Clock },
     { name: 'Halal Food', path: '/eating', icon: Utensils },
     { name: 'Sunnah & Adhkar', path: '/sunnahs', icon: Sparkles },
@@ -89,7 +90,7 @@ const Navbar = () => {
       label: 'Prayers',
       icon: Clock,
       items: navLinks.filter((l) =>
-        ['/prayers/tracker', '/sunnahs', '/qibla'].includes(l.path)
+        ['/prayers', '/prayers/tracker', '/sunnahs', '/qibla'].includes(l.path)
       ),
     },
     {
@@ -103,9 +104,9 @@ const Navbar = () => {
   ];
 
   const isActive = (path) => {
-    if (path === '/' && location.pathname === '/') return true;
-    if (path !== '/' && location.pathname.startsWith(path)) return true;
-    return false;
+    if (path === '/') return location.pathname === '/';
+    if (path === '/prayers') return location.pathname === '/prayers';
+    return location.pathname.startsWith(path);
   };
 
   return (
